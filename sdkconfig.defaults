@@ -25,3 +25,11 @@ CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=2
 CONFIG_LV_FONT_MONTSERRAT_16=y
 CONFIG_LV_FONT_MONTSERRAT_28=y
 CONFIG_LV_FONT_MONTSERRAT_48=y
+
+# Värden som komponenternas villkor frågar efter innan de är nedladdade
+# (annars MissingKconfigError i komponenthanteraren)
+# CONFIG_LV_USE_FREETYPE is not set
+# CONFIG_ESP_HOSTED_HOST_USB_CHERRYUSB_MANIFEST is not set
+# CONFIG_ESP_HOSTED_HOST_USB_RNDIS_MANIFEST is not set
+# CONFIG_ESP_HOSTED_HOST_USB_CDC_ACM_MANIFEST is not set
+# CONFIG_ESP_HOSTED_CP_TINYUSB_MANIFEST is not set
