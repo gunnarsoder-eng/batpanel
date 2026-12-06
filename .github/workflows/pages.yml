@@ -34,7 +34,7 @@ jobs:
       - name: Bygg med ESP-IDF
         uses: espressif/esp-idf-ci-action@v1
         with:
-          esp_idf_version: v5.5
+          esp_idf_version: release-v5.5   # senaste 5.5.x (esp_lvgl_port kräver nyare än 5.5.0)
           target: esp32p4
           command: |
             python -m pip install -q --upgrade "idf-component-manager~=2.2" &&
