@@ -375,6 +375,31 @@ static void on_night(lv_event_t *e)
 /* ---------- Inställningar (WiFi, Signal K) på skärmen ---------- */
 static lv_obj_t *s_set_ov, *s_kb, *s_ta[5];
 
+#ifdef BOAT_CUSTOM_FONTS
+/* Svenskt tangentbord: som LVGL:s standard men med å efter p och ö, ä efter l.
+ * Texterna "ABC", "abc", "1#" och symbolerna känns igen av lv_keyboard för lägesbyte. */
+#define KB_FN (LV_BUTTONMATRIX_CTRL_NO_REPEAT | LV_BUTTONMATRIX_CTRL_CLICK_TRIG | LV_BUTTONMATRIX_CTRL_CHECKED)
+static const char *const KB_SV_LOWER[] = {
+    "1#", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "å", LV_SYMBOL_BACKSPACE, "\n",
+    "ABC", "a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä", LV_SYMBOL_NEW_LINE, "\n",
+    "_", "-", "z", "x", "c", "v", "b", "n", "m", ".", ",", ":", "\n",
+    LV_SYMBOL_KEYBOARD, LV_SYMBOL_LEFT, " ", LV_SYMBOL_RIGHT, LV_SYMBOL_OK, ""
+};
+static const char *const KB_SV_UPPER[] = {
+    "1#", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "Å", LV_SYMBOL_BACKSPACE, "\n",
+    "abc", "A", "S", "D", "F", "G", "H", "J", "K", "L", "Ö", "Ä", LV_SYMBOL_NEW_LINE, "\n",
+    "_", "-", "Z", "X", "C", "V", "B", "N", "M", ".", ",", ":", "\n",
+    LV_SYMBOL_KEYBOARD, LV_SYMBOL_LEFT, " ", LV_SYMBOL_RIGHT, LV_SYMBOL_OK, ""
+};
+static const lv_buttonmatrix_ctrl_t KB_SV_CTRL[] = {
+    KB_FN | 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, LV_BUTTONMATRIX_CTRL_CHECKED | 7,
+    KB_FN | 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, LV_BUTTONMATRIX_CTRL_CHECKED | 7,
+    LV_BUTTONMATRIX_CTRL_CHECKED | 1, LV_BUTTONMATRIX_CTRL_CHECKED | 1, 1, 1, 1, 1, 1, 1, 1,
+    LV_BUTTONMATRIX_CTRL_CHECKED | 1, LV_BUTTONMATRIX_CTRL_CHECKED | 1, LV_BUTTONMATRIX_CTRL_CHECKED | 1,
+    KB_FN | 2, LV_BUTTONMATRIX_CTRL_CHECKED | 2, 6, LV_BUTTONMATRIX_CTRL_CHECKED | 2, KB_FN | 2
+};
+#endif
+
 static void on_ta_focus(lv_event_t *e)
 {
     lv_obj_t *ta = lv_event_get_target_obj(e);
@@ -480,9 +505,21 @@ static void on_settings(lv_event_t *e)
     s_kb = lv_keyboard_create(ov);
     lv_obj_set_size(s_kb, 1024, 290);
     lv_obj_align(s_kb, LV_ALIGN_BOTTOM_MID, 0, 0);
+#ifdef BOAT_CUSTOM_FONTS
+    /* Svensk layout med å, ä, ö. Typsnittet har å/ä/ö; LVGL-symbolerna (radera, OK ...)
+     * hämtas från inbyggda Montserrat via fallback. */
+    static lv_font_t kb_font;
+    kb_font = boat_font_16;
+    kb_font.fallback = &lv_font_montserrat_16;
+    lv_obj_set_style_text_font(s_kb, &kb_font, LV_PART_MAIN);
+    lv_obj_set_style_text_font(s_kb, &kb_font, LV_PART_ITEMS);
+    lv_keyboard_set_map(s_kb, LV_KEYBOARD_MODE_TEXT_LOWER, KB_SV_LOWER, KB_SV_CTRL);
+    lv_keyboard_set_map(s_kb, LV_KEYBOARD_MODE_TEXT_UPPER, KB_SV_UPPER, KB_SV_CTRL);
+#else
     /* Tangenterna använder LVGL-symboler (radera, OK ...) som bara finns i de inbyggda typsnitten */
     lv_obj_set_style_text_font(s_kb, &lv_font_montserrat_16, LV_PART_MAIN);
     lv_obj_set_style_text_font(s_kb, &lv_font_montserrat_16, LV_PART_ITEMS);
+#endif
     lv_keyboard_set_textarea(s_kb, s_ta[1]);
 }
 
