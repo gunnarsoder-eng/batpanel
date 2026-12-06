@@ -37,7 +37,8 @@ jobs:
           esp_idf_version: v5.5
           target: esp32p4
           command: |
-            python -m pip install -q --upgrade idf-component-manager &&
+            python -m pip install -q --upgrade "idf-component-manager~=2.2" &&
+            python -m pip show idf-component-manager | grep Version &&
             cp sdkconfig.defaults sdkconfig &&
             idf.py build &&
             mkdir -p docs/firmware &&
