@@ -22,6 +22,11 @@ Utan inställningar körs **simulerad data** så att du kan testa direkt.
    →  boat-panel-esp32p4/components/esp32_p4_s070_wba
    ```
 
+4. **Viktigt för ESP32-P4 revision 3.x** (t.ex. v3.2): i `components/esp32_p4_s070_wba/esp32_p4_s070_wba.c`, ändra
+   `.phy_clk_src = MIPI_DSI_PHY_CLK_SRC_DEFAULT,` till `.phy_clk_src = 0,`.
+   Annars kraschar skärmstarten med `abort()` i `_mipi_dsi_ll_set_phy_pllref_clock_source`.
+   (GitHub Actions-bygget gör detta automatiskt.)
+
 ## 2. Ställ in
 
 ```

@@ -31,6 +31,17 @@ jobs:
             rm -rf viewe
           fi
 
+      - name: Rätta DSI-klockkällan i BSP:n för ESP32-P4 rev 3.x
+        # BSP:n anger MIPI_DSI_PHY_CLK_SRC_DEFAULT (= PLL_F20M, bara för rev < 3) och kraschar
+        # med abort() på rev 3.x. Med 0 väljer ESP-IDF rätt källa för chippets revision.
+        run: |
+          f=components/esp32_p4_s070_wba/esp32_p4_s070_wba.c
+          if grep -q "\.phy_clk_src = MIPI_DSI_PHY_CLK_SRC_DEFAULT" "$f"; then
+            sed -i 's/\.phy_clk_src = MIPI_DSI_PHY_CLK_SRC_DEFAULT,/.phy_clk_src = 0,  \/* ESP-IDF väljer efter chiprevision *\//' "$f"
+          fi
+          grep -n "phy_clk_src" "$f"
+          grep -q "\.phy_clk_src = 0," "$f"
+
       - name: Bygg med ESP-IDF
         uses: espressif/esp-idf-ci-action@v1
         with:
