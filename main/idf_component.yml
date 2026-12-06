@@ -5,5 +5,6 @@ dependencies:
     public: true
   espressif/esp_websocket_client: "^1.2"
   # WiFi går via ESP32-C6 (SDIO). Standardpinnarna för ESP32-P4 matchar VIEWE-kortet.
-  espressif/esp_wifi_remote: "*"
-  espressif/esp_hosted: "*"
+  espressif/esp_wifi_remote: "^1.6"
+  # 2.12.x: matchar C6-firmwaren på VIEWE-kortet. 3.1+ bygger inte med ESP-IDF 5.5:s komponenthanterare.
+  espressif/esp_hosted: "~2.12.11"
