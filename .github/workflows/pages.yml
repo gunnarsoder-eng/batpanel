@@ -45,6 +45,16 @@ jobs:
             cd build &&
             python -m esptool --chip esp32p4 merge_bin -o ../docs/firmware/batpanel-p4.bin @flash_args
 
+      - name: Spara felsökningsfiler (ELF, sdkconfig, beroenden)
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug
+          path: |
+            build/boat_panel.elf
+            build/boat_panel.map
+            sdkconfig
+            dependencies.lock
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
