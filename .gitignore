@@ -1,0 +1,13 @@
+# ESP-IDF byggfiler
+build/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+
+# Firmware byggs av GitHub Actions
+docs/firmware/*.bin
+
+# Editor
+.vscode/
+.idea/

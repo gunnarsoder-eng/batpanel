@@ -1,0 +1,57 @@
+# Bygger firmware i molnet och publicerar installationssidan (docs/) på GitHub Pages.
+# Aktivera: Settings → Pages → Source: "GitHub Actions".
+name: Bygg och publicera installationssida
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hämta VIEWE:s kortpaket (BSP) om det inte finns i repot
+        run: |
+          if [ ! -d components/esp32_p4_s070_wba ]; then
+            git clone --depth 1 https://github.com/VIEWESMART/7-1024X600-ESP32-P4-C6-TOUCH-DISPLAY viewe
+            mkdir -p components
+            cp -r viewe/examples/esp-idf/11_7inch_lvgl_demo_v9/components/esp32_p4_s070_wba components/
+            rm -rf viewe
+          fi
+
+      - name: Bygg med ESP-IDF
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5
+          target: esp32p4
+          command: |
+            idf.py build &&
+            mkdir -p docs/firmware &&
+            cd build &&
+            python -m esptool --chip esp32p4 merge_bin -o ../docs/firmware/batpanel-p4.bin @flash_args
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,9 @@
+dependencies:
+  idf: ">=5.4"
+  lvgl/lvgl:
+    version: "9.5.*"
+    public: true
+  espressif/esp_websocket_client: "^1.2"
+  # WiFi går via ESP32-C6 (SDIO). Standardpinnarna för ESP32-P4 matchar VIEWE-kortet.
+  espressif/esp_wifi_remote: "*"
+  espressif/esp_hosted: "*"

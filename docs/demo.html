@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<!-- Gjord för 7" 1024×600-skärm (t.ex. UEP4S070H1024V600C-WBA-B) i kioskläge -->
+<meta name="viewport" content="width=1024, height=600, initial-scale=1, user-scalable=no">
+<title>Båtpanel</title>
+<style>
+  :root{
+    --bg:#0b1622; --panel:#13243a; --panel2:#1a3150; --line:#25446b;
+    --text:#e8f1fb; --muted:#8aa4c2; --accent:#3fb6ff; --ok:#41d18a; --warn:#ffb347; --bad:#ff5d5d;
+  }
+  body.night{
+    --bg:#000; --panel:#120000; --panel2:#1c0000; --line:#3a0000;
+    --text:#ff4040; --muted:#a02020; --accent:#ff3030; --ok:#d02020; --warn:#ff5030; --bad:#ff0000;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{width:1024px;height:600px;overflow:hidden;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;cursor:default}
+  #app{display:grid;grid-template-rows:56px 1fr 72px;width:1024px;height:600px}
+
+  /* Topprad */
+  header{display:flex;align-items:center;gap:18px;padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header .name{font-size:22px;font-weight:700;letter-spacing:.5px}
+  header .name small{font-weight:400;color:var(--muted);font-size:14px;margin-left:8px}
+  header .spacer{flex:1}
+  header .pos{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+  header .clock{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--warn);display:inline-block;margin-right:6px}
+  .dot.on{background:var(--ok)} .status{font-size:14px;color:var(--muted)}
+
+  /* Sidor */
+  main{position:relative;padding:12px}
+  .page{display:none;height:100%} .page.active{display:grid}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+    display:flex;flex-direction:column;overflow:hidden;position:relative}
+  .label{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)}
+  .big{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;margin-top:auto}
+  .big .u{font-size:22px;font-weight:500;color:var(--muted);margin-left:6px}
+  .mid{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+  .mid .u{font-size:18px;color:var(--muted);margin-left:4px;font-weight:500}
+  .sub{font-size:15px;color:var(--muted);margin-top:4px}
+  .alarm{animation:blink 1s steps(2) infinite;border-color:var(--bad)!important}
+  .alarm .big{color:var(--bad)}
+  @keyframes blink{50%{background:var(--panel2)}}
+
+  /* Navigering */
+  #nav{grid-template-columns:1fr 360px 1fr;grid-template-rows:1fr 1fr;gap:12px}
+  #nav .gauge{grid-row:1/3;grid-column:2;align-items:center}
+  svg text{fill:var(--text);font-family:inherit}
+
+  /* Energi */
+  #energy{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:12px}
+  .bar{height:18px;background:var(--panel2);border-radius:9px;overflow:hidden;margin-top:10px}
+  .bar>i{display:block;height:100%;width:0;background:var(--ok);border-radius:9px;transition:width .6s}
+  .wide{grid-column:span 2}
+
+  /* Tankar */
+  #tanks{grid-template-columns:repeat(4,1fr);gap:12px}
+  .tank{align-items:center}
+  .tankvis{flex:1;width:110px;margin:12px 0;border:3px solid var(--line);border-radius:14px;position:relative;overflow:hidden;background:var(--panel2)}
+  .tankvis>i{position:absolute;left:0;right:0;bottom:0;background:var(--accent);opacity:.85;transition:height .6s}
+  .tank .mid{text-align:center}
+
+  /* Resa / logg */
+  #trip{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}
+  .btn{font:inherit;font-size:20px;font-weight:600;color:var(--text);background:var(--panel2);
+    border:1px solid var(--line);border-radius:12px;padding:14px 20px;cursor:pointer}
+  .btn:active{transform:scale(.97);background:var(--line)}
+  .btn.primary{background:var(--accent);color:#001;border-color:transparent}
+  body.night .btn.primary{color:#000}
+  #logList{list-style:none;font-size:15px;overflow:auto;margin-top:8px;flex:1}
+  #logList li{padding:6px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+  #logList li b{color:var(--text);font-weight:600;margin-right:8px}
+
+  /* Flikar nertill — stora knappar för touch */
+  nav.tabs{display:flex;gap:8px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line)}
+  nav.tabs button{flex:1;font:inherit;font-size:19px;font-weight:600;color:var(--muted);background:transparent;
+    border:1px solid transparent;border-radius:12px;cursor:pointer}
+  nav.tabs button.active{color:var(--text);background:var(--panel2);border-color:var(--line)}
+  nav.tabs button.tool{flex:0 0 92px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="name" id="boatName">S/Y Bailis<small>Båtpanel</small></div>
+    <div class="spacer"></div>
+    <div class="pos" id="pos">--° --.---′ N &nbsp; --° --.---′ E</div>
+    <div class="status"><span class="dot" id="connDot"></span><span id="connText">Simulering</span></div>
+    <div class="clock" id="clock">--:--</div>
+  </header>
+
+  <main>
+    <!-- NAVIGERING -->
+    <section class="page active" id="nav">
+      <div class="card"><span class="label">Fart (SOG)</span><div class="big"><span id="sog">-</span><span class="u">kn</span></div><div class="sub">STW <span id="stw">-</span> kn</div></div>
+      <div class="card gauge">
+        <span class="label" style="align-self:flex-start">Vind (skenbar)</span>
+        <svg id="windGauge" viewBox="-160 -160 320 320" width="330" height="330">
+          <circle r="150" fill="none" stroke="var(--line)" stroke-width="2"/>
+          <path d="M0,-150 A150,150 0 0,1 75,-130" stroke="var(--ok)" stroke-width="10" fill="none" transform="rotate(20)"/>
+          <path d="M0,-150 A150,150 0 0,0 -75,-130" stroke="var(--bad)" stroke-width="10" fill="none" transform="rotate(-20)"/>
+          <g id="ticks"></g>
+          <path d="M0,-50 L16,-10 L16,50 L0,62 L-16,50 L-16,-10 Z" fill="var(--panel2)" stroke="var(--muted)" stroke-width="2"/>
+          <g id="windNeedle"><path d="M0,-145 L10,-95 L-10,-95 Z" fill="var(--accent)"/><line y1="-95" y2="-60" stroke="var(--accent)" stroke-width="4"/></g>
+          <text id="awsTxt" y="96" text-anchor="middle" font-size="34" font-weight="700">-</text>
+          <text y="118" text-anchor="middle" font-size="14" fill="var(--muted)" style="fill:var(--muted)">AWS kn</text>
+          <text id="awaTxt" y="-6" text-anchor="middle" font-size="0">-</text>
+        </svg>
+        <div class="sub" style="margin-top:-6px">AWA <b id="awa">-</b>° &nbsp; TWS <b id="tws">-</b> kn</div>
+      </div>
+      <div class="card" id="depthCard"><span class="label">Djup</span><div class="big"><span id="depth">-</span><span class="u">m</span></div><div class="sub">Larm under <span id="depthAlarmTxt">2.5</span> m</div></div>
+      <div class="card"><span class="label">Kurs (COG)</span><div class="big"><span id="cog">-</span><span class="u">°</span></div><div class="sub">Kompass <span id="hdg">-</span>°M</div></div>
+      <div class="card"><span class="label">Vattentemp</span><div class="big"><span id="wtemp">-</span><span class="u">°C</span></div><div class="sub">Luft <span id="atemp">-</span> °C</div></div>
+    </section>
+
+    <!-- ENERGI -->
+    <section class="page" id="energy">
+      <div class="card wide"><span class="label">Förbrukarbatteri</span>
+        <div class="mid" style="margin-top:auto"><span id="socH">-</span><span class="u">%</span> &nbsp; <span id="voltH">-</span><span class="u">V</span></div>
+        <div class="bar"><i id="socBar"></i></div>
+        <div class="sub">Ström <span id="currH">-</span> A · Kvar ca <span id="ttg">-</span></div></div>
+      <div class="card wide"><span class="label">Startbatteri</span>
+        <div class="mid" style="margin-top:auto"><span id="voltS">-</span><span class="u">V</span></div>
+        <div class="bar"><i id="startBar"></i></div><div class="sub">Motor</div></div>
+      <div class="card"><span class="label">Sol</span><div class="big"><span id="solar">-</span><span class="u">W</span></div><div class="sub">Idag <span id="solarDay">-</span> Wh</div></div>
+      <div class="card"><span class="label">Förbrukning</span><div class="big"><span id="load">-</span><span class="u">W</span></div></div>
+      <div class="card"><span class="label">Landström</span><div class="mid" style="margin-top:auto" id="shore">-</div></div>
+      <div class="card"><span class="label">Motor</span><div class="big"><span id="rpm">-</span><span class="u">rpm</span></div><div class="sub">Timmar <span id="engHours">-</span></div></div>
+    </section>
+
+    <!-- TANKAR -->
+    <section class="page" id="tanks">
+      <div class="card tank"><span class="label">Färskvatten</span><div class="tankvis"><i id="tWater"></i></div><div class="mid"><span id="vWater">-</span><span class="u">%</span></div></div>
+      <div class="card tank"><span class="label">Diesel</span><div class="tankvis"><i id="tFuel" style="background:var(--warn)"></i></div><div class="mid"><span id="vFuel">-</span><span class="u">%</span></div></div>
+      <div class="card tank"><span class="label">Gråvatten</span><div class="tankvis"><i id="tGrey" style="background:var(--muted)"></i></div><div class="mid"><span id="vGrey">-</span><span class="u">%</span></div></div>
+      <div class="card tank"><span class="label">Septik</span><div class="tankvis"><i id="tBlack" style="background:#8a6a3f"></i></div><div class="mid"><span id="vBlack">-</span><span class="u">%</span></div></div>
+    </section>
+
+    <!-- RESA & LOGG -->
+    <section class="page" id="trip">
+      <div class="card"><span class="label">Distans (resa)</span><div class="big"><span id="tripDist">0.0</span><span class="u">nm</span></div></div>
+      <div class="card"><span class="label">Tid under gång</span><div class="big"><span id="tripTime">0:00</span></div></div>
+      <div class="card"><span class="label">Snittfart</span><div class="big"><span id="tripAvg">0.0</span><span class="u">kn</span></div></div>
+      <div class="card" style="grid-column:span 2"><span class="label">Loggbok</span><ul id="logList"></ul></div>
+      <div class="card" style="gap:10px;justify-content:center">
+        <button class="btn primary" id="btnLog">+ Loggpost nu</button>
+        <button class="btn" id="btnTrip">Nollställ resa</button>
+        <button class="btn" id="btnDepth">Djuplarm: 2.5 m</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-page="nav" class="active">Navigering</button>
+    <button data-page="energy">Energi</button>
+    <button data-page="tanks">Tankar</button>
+    <button data-page="trip">Resa &amp; logg</button>
+    <button class="tool" id="btnNight" title="Nattläge">🌙</button>
+    <button class="tool" id="btnFull" title="Helskärm">⛶</button>
+  </nav>
+</div>
+
+<script>
+/* ================= INSTÄLLNINGAR =================
+   Sätt SIGNALK_URL till din Signal K-server (t.ex. på en Raspberry Pi / Cerbo GX).
+   Lämna tom ("") för att köra med simulerad data. Kan även anges i adressen: ?sk=ws://192.168.1.10:3000
+*/
+const CONFIG = {
+  boatName: "S/Y Bailis",
+  SIGNALK_URL: new URLSearchParams(location.search).get("sk") || "",
+  batteryCapacityAh: 400,
+  houseBattery: "house",   // id i Signal K: electrical.batteries.<id>
+  startBattery: "start",
+};
+
+/* ================= HJÄLPFUNKTIONER ================= */
+const $ = id => document.getElementById(id);
+const MS2KN = 1.943844, RAD2DEG = 180/Math.PI, K2C = k => k - 273.15;
+const fmt = (v, d=1) => (v==null || isNaN(v)) ? "-" : v.toFixed(d);
+const store = {
+  get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+
+/* Aktuell data — samma struktur oavsett källa (simulering eller Signal K) */
+const D = {};
+
+/* ================= GRÄNSSNITT ================= */
+$("boatName").firstChild.nodeValue = CONFIG.boatName;
+
+// Flikar
+document.querySelectorAll("nav.tabs button[data-page]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav.tabs button[data-page]").forEach(x=>x.classList.toggle("active", x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active", p.id===b.dataset.page));
+});
+// Nattläge
+if (store.get("night",false)) document.body.classList.add("night");
+$("btnNight").onclick = () => store.set("night", document.body.classList.toggle("night"));
+// Helskärm
+$("btnFull").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+
+// Vindmätarens skala
+(() => {
+  let g = "";
+  for (let a = 0; a < 360; a += 10) {
+    const long = a % 30 === 0, r1 = long ? 130 : 138;
+    g += `<line y1="-${r1}" y2="-146" stroke="var(--muted)" stroke-width="${long?3:1.5}" transform="rotate(${a})"/>`;
+    if (long && a % 90 !== 0 || a===0) {
+      const lab = a > 180 ? 360 - a : a, rad = (a-90)/RAD2DEG;
+      g += `<text x="${Math.cos(rad)*112}" y="${Math.sin(rad)*112+6}" text-anchor="middle" font-size="16" style="fill:var(--muted)">${lab}</text>`;
+    }
+  }
+  $("ticks").innerHTML = g;
+})();
+
+// Djuplarm
+let depthAlarm = store.get("depthAlarm", 2.5);
+const depthSteps = [1.5, 2, 2.5, 3, 4, 5];
+const showDepthAlarm = () => { $("depthAlarmTxt").textContent = depthAlarm; $("btnDepth").textContent = `Djuplarm: ${depthAlarm} m`; };
+$("btnDepth").onclick = () => { depthAlarm = depthSteps[(depthSteps.indexOf(depthAlarm)+1) % depthSteps.length]; store.set("depthAlarm", depthAlarm); showDepthAlarm(); };
+showDepthAlarm();
+
+// Resa
+let trip = store.get("trip", {dist:0, secs:0});
+$("btnTrip").onclick = () => { if (confirm("Nollställa resan?")) { trip = {dist:0, secs:0}; store.set("trip", trip); } };
+
+// Loggbok
+let log = store.get("log", []);
+const renderLog = () => $("logList").innerHTML = log.slice().reverse().map(e => `<li><b>${e.t}</b>${e.txt}</li>`).join("") || "<li>Inga poster ännu</li>";
+$("btnLog").onclick = () => {
+  const t = new Date().toLocaleString("sv-SE",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+  log.push({t, txt:`${fmtPos(D.lat,D.lon)} · SOG ${fmt(D.sog)} kn · COG ${fmt(D.cog,0)}° · Vind ${fmt(D.tws)} kn · Djup ${fmt(D.depth)} m`});
+  log = log.slice(-50); store.set("log", log); renderLog();
+};
+renderLog();
+
+function fmtPos(lat, lon) {
+  if (lat==null) return "--";
+  const f = (v, p, n) => { const a=Math.abs(v), d=Math.floor(a); return `${d}° ${((a-d)*60).toFixed(3)}′ ${v>=0?p:n}`; };
+  return `${f(lat,"N","S")} &nbsp; ${f(lon,"E","W")}`;
+}
+
+/* ================= RITA UPP DATA ================= */
+function setBar(id, ratio, invert=false) {
+  const el = $(id); if (ratio==null) return;
+  el.style.width = (ratio*100) + "%";
+  const bad = invert ? ratio > .8 : ratio < .2, warn = invert ? ratio > .6 : ratio < .4;
+  el.style.background = bad ? "var(--bad)" : warn ? "var(--warn)" : "var(--ok)";
+}
+function setTank(key, ratio) { if (ratio==null) return; $("t"+key).style.height = (ratio*100)+"%"; $("v"+key).textContent = Math.round(ratio*100); }
+
+function render() {
+  $("sog").textContent = fmt(D.sog); $("stw").textContent = fmt(D.stw);
+  $("cog").textContent = D.cog==null ? "-" : String(Math.round(D.cog)%360).padStart(3,"0");
+  $("hdg").textContent = D.hdg==null ? "-" : String(Math.round(D.hdg)%360).padStart(3,"0");
+  $("depth").textContent = fmt(D.depth);
+  $("depthCard").classList.toggle("alarm", D.depth!=null && D.depth < depthAlarm);
+  $("wtemp").textContent = fmt(D.wtemp); $("atemp").textContent = fmt(D.atemp);
+  $("pos").innerHTML = fmtPos(D.lat, D.lon);
+
+  // Vind: -180..180, negativt = babord
+  if (D.awa!=null) {
+    $("windNeedle").setAttribute("transform", `rotate(${D.awa})`);
+    $("awa").textContent = (D.awa<0?"B ":"S ") + Math.abs(Math.round(D.awa));
+  }
+  $("awsTxt").textContent = fmt(D.aws); $("tws").textContent = fmt(D.tws);
+
+  // Energi
+  $("socH").textContent = D.soc==null ? "-" : Math.round(D.soc*100);
+  $("voltH").textContent = fmt(D.voltH,2); $("currH").textContent = fmt(D.currH);
+  setBar("socBar", D.soc);
+  if (D.soc!=null && D.currH!=null) {
+    const h = D.currH < 0 ? (D.soc*CONFIG.batteryCapacityAh)/-D.currH : Infinity;
+    $("ttg").textContent = isFinite(h) ? `${Math.floor(h)} h ${Math.round((h%1)*60)} min` : "laddar";
+  }
+  $("voltS").textContent = fmt(D.voltS,2);
+  if (D.voltS!=null) setBar("startBar", Math.min(1, Math.max(0, (D.voltS-11.8)/1.0)));
+  $("solar").textContent = fmt(D.solar,0); $("solarDay").textContent = fmt(D.solarDay,0);
+  $("load").textContent = fmt(D.load,0);
+  $("shore").textContent = D.shore ? "Ansluten" : "Ej ansluten";
+  $("shore").style.color = D.shore ? "var(--ok)" : "var(--muted)";
+  $("rpm").textContent = fmt(D.rpm,0); $("engHours").textContent = fmt(D.engHours,1);
+
+  setTank("Water", D.water); setTank("Fuel", D.fuel); setTank("Grey", D.grey); setTank("Black", D.black);
+
+  // Resa
+  $("tripDist").textContent = fmt(trip.dist);
+  $("tripTime").textContent = `${Math.floor(trip.secs/3600)}:${String(Math.floor(trip.secs/60)%60).padStart(2,"0")}`;
+  $("tripAvg").textContent = trip.secs > 60 ? fmt(trip.dist/(trip.secs/3600)) : "0.0";
+}
+
+// Klocka + resa (varje sekund)
+setInterval(() => {
+  $("clock").textContent = new Date().toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"});
+  if (D.sog > 0.5) { trip.dist += D.sog/3600; trip.secs++; if (trip.secs % 10 === 0) store.set("trip", trip); }
+  render();
+}, 1000);
+
+/* ================= DATAKÄLLA: SIMULERING ================= */
+function startSimulation() {
+  Object.assign(D, {lat:57.6890, lon:11.8540, sog:5.8, stw:5.6, cog:212, hdg:208, depth:12.4, aws:14, awa:-42, tws:11,
+    wtemp:17.2, atemp:19.5, soc:.78, voltH:12.94, currH:-6.2, voltS:12.71, solar:180, solarDay:640, load:95,
+    shore:false, rpm:0, engHours:1243.6, water:.64, fuel:.81, grey:.22, black:.35});
+  const wob = (v, a, lo, hi) => Math.min(hi, Math.max(lo, v + (Math.random()-.5)*a));
+  setInterval(() => {
+    D.sog = wob(D.sog,.4,3.5,7.5); D.stw = D.sog - .2;
+    D.cog = (wob(D.cog,4,200,225)); D.hdg = D.cog - 4;
+    D.depth = wob(D.depth,1.4,1.8,25); D.aws = wob(D.aws,1.5,6,22); D.awa = wob(D.awa,5,-60,-25); D.tws = D.aws*.78;
+    D.currH = wob(D.currH,.8,-12,-2); D.soc = Math.max(.1, D.soc - .00005); D.voltH = 12.2 + D.soc*.95;
+    D.solar = wob(D.solar,30,0,320); D.load = -D.currH*12.9 + D.solar*0; D.solarDay += D.solar/3600;
+    const nm = D.sog/3600/60; D.lat += nm*Math.cos(D.cog/RAD2DEG); D.lon += nm*Math.sin(D.cog/RAD2DEG)/Math.cos(D.lat/RAD2DEG);
+  }, 1000);
+}
+
+/* ================= DATAKÄLLA: SIGNAL K ================= */
+function startSignalK(url) {
+  const map = {
+    "navigation.speedOverGround":          v => D.sog = v*MS2KN,
+    "navigation.speedThroughWater":        v => D.stw = v*MS2KN,
+    "navigation.courseOverGroundTrue":     v => D.cog = v*RAD2DEG,
+    "navigation.headingMagnetic":          v => D.hdg = v*RAD2DEG,
+    "navigation.position":                 v => { D.lat = v.latitude; D.lon = v.longitude; },
+    "environment.depth.belowTransducer":   v => D.depth = v,
+    "environment.depth.belowSurface":      v => D.depth = v,
+    "environment.wind.speedApparent":      v => D.aws = v*MS2KN,
+    "environment.wind.angleApparent":      v => D.awa = v*RAD2DEG,
+    "environment.wind.speedTrue":          v => D.tws = v*MS2KN,
+    "environment.water.temperature":       v => D.wtemp = K2C(v),
+    "environment.outside.temperature":     v => D.atemp = K2C(v),
+    [`electrical.batteries.${CONFIG.houseBattery}.voltage`]:  v => D.voltH = v,
+    [`electrical.batteries.${CONFIG.houseBattery}.current`]:  v => D.currH = v,
+    [`electrical.batteries.${CONFIG.houseBattery}.capacity.stateOfCharge`]: v => D.soc = v,
+    [`electrical.batteries.${CONFIG.startBattery}.voltage`]:  v => D.voltS = v,
+    "electrical.solar.0.panelPower":       v => D.solar = v,
+    "propulsion.main.revolutions":         v => D.rpm = v*60,
+    "propulsion.main.runTime":             v => D.engHours = v/3600,
+    "tanks.freshWater.0.currentLevel":     v => D.water = v,
+    "tanks.fuel.0.currentLevel":           v => D.fuel = v,
+    "tanks.wasteWater.0.currentLevel":     v => D.grey = v,
+    "tanks.blackWater.0.currentLevel":     v => D.black = v,
+  };
+  const status = (on, txt) => { $("connDot").classList.toggle("on", on); $("connText").textContent = txt; };
+  let ws;
+  const connect = () => {
+    status(false, "Ansluter…");
+    ws = new WebSocket(url.replace(/\/$/,"") + "/signalk/v1/stream?subscribe=self");
+    ws.onopen = () => status(true, "Signal K");
+    ws.onmessage = e => {
+      const msg = JSON.parse(e.data);
+      (msg.updates||[]).forEach(u => (u.values||[]).forEach(({path, value}) => map[path]?.(value)));
+    };
+    ws.onclose = () => { status(false, "Frånkopplad"); setTimeout(connect, 3000); };
+  };
+  connect();
+}
+
+/* ================= START ================= */
+CONFIG.SIGNALK_URL ? startSignalK(CONFIG.SIGNALK_URL) : startSimulation();
+render();
+</script>
+</body>
+</html>

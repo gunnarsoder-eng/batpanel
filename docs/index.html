@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Båtpanel – installera</title>
+<!-- ESP Web Tools (versionen med stöd för ESP32-P4) -->
+<script type="module" src="https://unpkg.com/tasmota-esp-web-tools@12.3.2/dist/web/install-button.js"></script>
+<style>
+  :root{
+    --bg:#0b1622; --panel:#13243a; --panel2:#1a3150; --line:#25446b;
+    --text:#e8f1fb; --muted:#8aa4c2; --accent:#3fb6ff; --ok:#41d18a; --warn:#ffb347;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:880px;margin:0 auto;padding:40px 22px 60px}
+  header{display:flex;gap:22px;align-items:center;margin-bottom:28px}
+  .logo{width:68px;height:68px;flex:none;border-radius:18px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center}
+  h1{font-size:34px;margin:0 0 4px;letter-spacing:.3px}
+  .lede{color:var(--muted);margin:0}
+  h2{font-size:22px;margin:40px 0 14px;display:flex;align-items:center;gap:12px}
+  h2 .n{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#001;display:grid;place-items:center;font-size:18px;flex:none}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+  .device{display:grid;grid-template-columns:1fr auto;gap:18px 26px;align-items:center}
+  .tag{display:inline-block;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-right:6px}
+  .device h3{margin:8px 0 4px;font-size:21px}
+  .device p{margin:0;color:var(--muted)}
+  .ver{font-size:14px;color:var(--muted);margin-top:6px}
+  esp-web-install-button{display:block;max-width:260px}
+  esp-web-install-button:not(:defined) [slot="unsupported"],
+  esp-web-install-button:not(:defined) [slot="not-allowed"]{display:none}
+  esp-web-install-button span{color:var(--warn);font-size:15px}
+  esp-web-install-button button[slot="activate"]{
+    font:inherit;font-weight:600;font-size:18px;color:#001;background:var(--accent);border:0;border-radius:12px;padding:14px 26px;cursor:pointer}
+  esp-web-install-button button[slot="activate"]:hover{filter:brightness(1.1)}
+  .note{font-size:15px;color:var(--warn)}
+  ol,ul{padding-left:22px;margin:8px 0}
+  li{margin:6px 0}
+  .muted{color:var(--muted)}
+  .warn{border-color:var(--warn);color:var(--warn);margin-top:14px;display:none}
+  table{border-collapse:collapse;width:100%;font-size:16px}
+  td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+  td:first-child{color:var(--muted);width:38%}
+  .shot{margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1024/600;position:relative}
+  .shot iframe{border:0;width:1024px;height:600px;transform-origin:0 0;position:absolute;left:0;top:0}
+  footer{margin-top:50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+  @media (max-width:640px){ .device{grid-template-columns:1fr} h1{font-size:27px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#3fb6ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 4v24M20 6l11 18H20M20 9 11 24h9"/><path d="M5 29h30l-4 6H9z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Båtpanel – installera</h1>
+      <p class="lede">Installera båtpanelen på en VIEWE 7" ESP32-P4-skärm direkt från webbläsaren. Du behöver inga programmeringsverktyg, bara
+        <b>Chrome eller Edge på en dator</b> och en <b>USB-C-kabel som kan överföra data</b>.</p>
+    </div>
+  </header>
+
+  <h2><span class="n">1</span>Installera på skärmen</h2>
+  <div class="card device">
+    <div>
+      <span class="tag">Signal K</span><span class="tag">WiFi</span>
+      <h3>VIEWE 7" 1024×600 – ESP32-P4</h3>
+      <p>UEP4S070H1024V600C-WBA. Navigering, vind, djuplarm, batterier, tankar, resa och loggbok, med nattläge.</p>
+      <div class="ver" id="ver">Version –</div>
+    </div>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Installera</button>
+      <span slot="unsupported">Den här webbläsaren kan inte installera. Använd Chrome eller Edge på en dator.</span>
+      <span slot="not-allowed">Sidan måste öppnas via HTTPS för att kunna installera.</span>
+    </esp-web-install-button>
+  </div>
+  <div class="card warn" id="isfile">Sidan är öppnad som fil (file://), och då kan webbläsaren inte hämta manifest.json
+    ("Failed to download manifest"). Starta den lokala servern med <code>.\tools\serve.ps1</code> i projektmappen och öppna
+    <b>http://localhost:8080/</b>, eller använd den publicerade GitHub Pages-adressen.</div>
+  <div class="card warn" id="nofw">Firmware-filen finns inte på sidan än. Bygg den först, se avsnittet "Webbinstallation" i projektets README.</div>
+  <ol class="muted">
+    <li>Anslut skärmen till datorn med USB-C.</li>
+    <li>Tryck <b>Installera</b>, välj porten som dyker upp och sedan <b>Install</b>.</li>
+    <li>Det tar ungefär en minut. Stäng inte fönstret under tiden.</li>
+    <li>Vid uppdatering: lämna <b>Erase device</b> urkryssad så sparas inställningar och loggbok.</li>
+  </ol>
+
+  <h2><span class="n">2</span>Ställ in på skärmen</h2>
+  <div class="card">
+    <p style="margin-top:0">Efter installationen startar panelen med <b>simulerad data</b> så att du ser att allt fungerar.
+      Tryck sedan på <b>Inställningar</b> uppe till höger på skärmen och fyll i:</p>
+    <table>
+      <tr><td>Båtens namn</td><td>Visas i toppraden.</td></tr>
+      <tr><td>WiFi-nätverk och lösenord</td><td>Båtens nätverk (samma som Signal K-servern finns på).</td></tr>
+      <tr><td>Signal K-server och port</td><td>IP-adressen till t.ex. Raspberry Pi/OpenPlotter eller Victron Cerbo GX. Porten är oftast <b>3000</b>.</td></tr>
+    </table>
+    <p class="muted" style="margin-bottom:0">Tryck <b>Spara &amp; starta om</b>. När punkten i toppraden blir grön och det står "Signal K" kommer riktig data.
+      I Signal K-servern måste läsåtkomst utan inloggning vara tillåten (Security → Allow Readonly Access).</p>
+    <div class="shot" id="shot"><iframe src="demo.html" title="Förhandsvisning av panelen" loading="lazy" tabindex="-1"></iframe></div>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">Förhandsvisning med simulerad data. <a href="demo.html">Öppna i helskärm</a>.</p>
+  </div>
+
+  <h2><span class="n">?</span>Om det inte fungerar</h2>
+  <div class="card">
+    <ul>
+      <li><b>Ingen port syns:</b> prova en annan USB-kabel (vissa laddar bara). Håll in <b>BOOT</b>-knappen medan du kopplar in skärmen.</li>
+      <li><b>Windows:</b> installera USB-drivrutin för kortets USB-krets om porten saknas i Enhetshanteraren.</li>
+      <li><b>Svart eller randig skärm efter installationen:</b> vissa exemplar har en annan skärmkrets (EK79007). Det kräver en egen firmware-version, se README.</li>
+      <li><b>"Ingen WiFi" i toppraden:</b> kontrollera nätverksnamn och lösenord. Skärmen klarar bara 2,4 GHz eller WiFi 6 via ESP32-C6, inte gästnät med inloggningssida.</li>
+      <li><b>"Ansluter..." hela tiden:</b> fel IP/port, eller Signal K kräver inloggning.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Installationen sköts av <a href="https://github.com/Jason2866/esp-web-tools">ESP Web Tools</a> (version med stöd för ESP32-P4).
+    Ingen data skickas någonstans – allt sker mellan webbläsaren och skärmen via USB.
+  </footer>
+</div>
+
+<script>
+  // Öppnad som fil? Då fungerar varken manifest eller installation.
+  if (location.protocol === "file:") document.getElementById("isfile").style.display = "block";
+
+  // Visa versionen från manifestet och varna om firmware-filen saknas
+  fetch("manifest.json").then(r => r.json()).then(m => {
+    document.getElementById("ver").textContent = "Version " + m.version;
+    const bin = m.builds[0].parts[0].path;
+    return fetch(bin, {method: "HEAD"}).then(r => { if (!r.ok) document.getElementById("nofw").style.display = "block"; });
+  }).catch(() => {});
+
+  // Skala förhandsvisningen till kortets bredd
+  const shot = document.getElementById("shot"), frame = shot.querySelector("iframe");
+  const fit = () => frame.style.transform = `scale(${shot.clientWidth / 1024})`;
+  new ResizeObserver(fit).observe(shot); fit();
+</script>
+</body>
+</html>

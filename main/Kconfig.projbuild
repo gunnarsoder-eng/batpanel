@@ -1,0 +1,37 @@
+menu "Boat panel (Batpanel)"
+
+    config BOAT_NAME
+        string "Batens namn"
+        default "S/Y Bailis"
+
+    config BOAT_WIFI_SSID
+        string "WiFi SSID (tomt = simulering)"
+        default ""
+
+    config BOAT_WIFI_PASSWORD
+        string "WiFi losenord"
+        default ""
+
+    config BOAT_SIGNALK_HOST
+        string "Signal K-server, IP eller namn (tomt = simulering)"
+        default ""
+        help
+            T.ex. 192.168.1.10 for en Raspberry Pi eller Victron Cerbo GX med Signal K.
+
+    config BOAT_SIGNALK_PORT
+        int "Signal K-port"
+        default 3000
+
+    config BOAT_BATTERY_AH
+        int "Forbrukarbatteriets kapacitet (Ah)"
+        default 400
+
+    config BOAT_HOUSE_BATTERY
+        string "Signal K-id for forbrukarbatteri (electrical.batteries.<id>)"
+        default "house"
+
+    config BOAT_START_BATTERY
+        string "Signal K-id for startbatteri"
+        default "start"
+
+endmenu
