@@ -42,6 +42,20 @@ jobs:
           grep -n "phy_clk_src" "$f"
           grep -q "\.phy_clk_src = 0," "$f"
 
+      - name: Generera typsnitt med å, ä, ö, ° (Montserrat, OFL-licens)
+        run: |
+          curl -sSfL -o /tmp/Montserrat-SemiBold.ttf \
+            https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-SemiBold.ttf
+          mkdir -p main/fonts
+          R=0x20-0x7E,0xB0,0xB7,0xC4,0xC5,0xD6,0xE4,0xE5,0xF6
+          conv() { npx -y lv_font_conv@1.5.3 --no-compress --bpp 4 --format lvgl \
+                     --font /tmp/Montserrat-SemiBold.ttf "$@"; }
+          conv --size 16 -r "$R" --lv-font-name boat_font_16 -o main/fonts/boat_font_16.c
+          conv --size 28 -r "$R" --lv-font-name boat_font_28 -o main/fonts/boat_font_28.c
+          # Stora siffror: bara mellanslag, - . / 0-9 :
+          conv --size 56 -r 0x20,0x2D-0x3A --lv-font-name boat_font_56 -o main/fonts/boat_font_56.c
+          ls -l main/fonts
+
       - name: Bygg med ESP-IDF
         uses: espressif/esp-idf-ci-action@v1
         with:

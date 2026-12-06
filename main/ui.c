@@ -480,6 +480,9 @@ static void on_settings(lv_event_t *e)
     s_kb = lv_keyboard_create(ov);
     lv_obj_set_size(s_kb, 1024, 290);
     lv_obj_align(s_kb, LV_ALIGN_BOTTOM_MID, 0, 0);
+    /* Tangenterna använder LVGL-symboler (radera, OK ...) som bara finns i de inbyggda typsnitten */
+    lv_obj_set_style_text_font(s_kb, &lv_font_montserrat_16, LV_PART_MAIN);
+    lv_obj_set_style_text_font(s_kb, &lv_font_montserrat_16, LV_PART_ITEMS);
     lv_keyboard_set_textarea(s_kb, s_ta[1]);
 }
 

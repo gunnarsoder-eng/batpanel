@@ -82,6 +82,9 @@ Höj `version` i `docs/manifest.json` när du släpper en ny version.
 
 ## Svenska tecken (å, ä, ö, °)
 
+**GitHub Actions-bygget genererar typsnitten automatiskt** (Montserrat SemiBold, OFL-licens) – firmware från
+installationssidan har alltså å/ä/ö/°. Vid lokalt bygge gäller följande:
+
 LVGL:s inbyggda typsnitt saknar å/ä/ö/°, så panelen skriver "Farskvatten" osv. tills du lägger in egna typsnitt.
 Generera tre filer med [LVGL Font Converter](https://lvgl.io/tools/fontconverter) eller `lv_font_conv`
 från t.ex. Montserrat SemiBold (fri licens, Google Fonts):
